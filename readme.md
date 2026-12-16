@@ -10,6 +10,8 @@ This package for the Laravel framework allows you to use Blade components to ins
 
 ## Installation
 
+This version supports Laravel 12 and 13.
+
 To install this package, run the following command in your command line:
 
 ```php
