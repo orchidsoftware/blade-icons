@@ -9,6 +9,14 @@ use Orchid\Icons\IconFinder;
 class FinderTest extends TestUnitCase
 {
 
+    public function testMissingDirectoryDoesNotBreakLookup(): void
+    {
+        $finder = $this->getIconFinder()
+            ->registerIconDirectory('missing', __DIR__ . '/stubs/missing');
+
+        $this->assertNull($finder->loadFile('missing.house'));
+    }
+
     public function testRegisterOneRegister(): void
     {
         $finder = $this->getIconFinder()
@@ -77,16 +85,13 @@ class FinderTest extends TestUnitCase
     }
 
 
-    /**
-     * @return IconFinder
-     */
     private function getIconFinder(): IconFinder
     {
         return $this->app->make(IconFinder::class);
     }
 
     /**
-     * @param        $iconArray
+     * @param array<int, string|null> $iconArray
      * @param string $icon
      * @param int    $count
      */

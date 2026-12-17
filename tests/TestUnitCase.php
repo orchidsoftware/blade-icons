@@ -26,7 +26,7 @@ abstract class TestUnitCase extends TestCase
     /**
      * @param \Illuminate\Foundation\Application $app
      *
-     * @return array
+     * @return list<class-string>
      */
     protected function getPackageProviders($app)
     {

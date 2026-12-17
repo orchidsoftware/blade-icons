@@ -6,22 +6,15 @@ namespace Orchid\Icons;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Illuminate\Support\Stringable;
 
 class IconFinder
 {
-    /**
-     * @var Collection
-     */
+    /** @var Collection<string, string> */
     private Collection $directories;
 
-    /**
-     * @var string
-     */
     private string $width = '1em';
 
-    /**
-     * @var string
-     */
     private string $height = '1em';
 
     /**
@@ -32,26 +25,17 @@ class IconFinder
         $this->directories = collect();
     }
 
-    /**
-     * @param string $directory
-     * @param string $prefix
-     *
-     * @return self
-     */
     public function registerIconDirectory(string $prefix, string $directory): self
     {
-        $this->directories = $this->directories->merge([
-            $prefix => realpath($directory),
-        ]);
+        $path = realpath($directory);
+
+        if ($path !== false) {
+            $this->directories = $this->directories->merge([$prefix => $path]);
+        }
 
         return $this;
     }
 
-    /**
-     * @param string $name
-     *
-     * @return string|null
-     */
     public function loadFile(string $name): ?string
     {
         $prefix = Str::of($name)->before('.')->toString();
@@ -63,40 +47,32 @@ class IconFinder
 
         // Failed to find the icon
         return $this->directories
-            ->map(fn($dir) => $this->getContent($name, $prefix, $dir))
+            ->map(fn(string $dir) => $this->getContent($name, $prefix, $dir))
             ->filter()
             ->first();
     }
 
     /**
-     * @param string $name
-     * @param string $prefix
-     * @param string $dir
-     *
-     * @return string
+     * @return string|null
      */
     protected function getContent(string $name, string $prefix, string $dir)
     {
         $file = Str::of($name)
-            ->when($prefix !== $name, fn($string) => $string->replaceFirst($prefix, ''))
+            ->when($prefix !== $name, fn(Stringable $string) => $string->replaceFirst($prefix, ''))
             ->replaceFirst('.', '')
             ->replace('.', '/');
 
         $path = $dir . '/' . $file . '.svg';
 
         try {
-            return file_get_contents($path);
+            $content = file_get_contents($path);
+
+            return $content === false ? null : $content;
         } catch (\Exception) {
             return null;
         }
     }
 
-    /**
-     * @param string $width
-     * @param string $height
-     *
-     * @return $this
-     */
     public function setSize(string $width = '1em', string $height = '1em'): IconFinder
     {
         $this->width = $width;
@@ -107,8 +83,6 @@ class IconFinder
 
     /**
      * Return the default width.
-     *
-     * @return string
      */
     public function getDefaultWidth(): string
     {
@@ -117,8 +91,6 @@ class IconFinder
 
     /**
      * Return the default height.
-     *
-     * @return string
      */
     public function getDefaultHeight(): string
     {
