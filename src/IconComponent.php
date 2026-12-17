@@ -11,15 +11,6 @@ class IconComponent extends Component
 {
     /**
      * Create a new component instance.
-     *
-     * @param IconFinder $finder
-     * @param string $path
-     * @param string|null $id
-     * @param string|null $class
-     * @param string|null $width
-     * @param string|null $height
-     * @param string|null $role
-     * @param string|null $fill
      */
     public function __construct(
         protected IconFinder $finder,
@@ -50,17 +41,12 @@ class IconComponent extends Component
                 'html' => $this->finder->loadFile($this->path),
                 'data' => collect($this->extractPublicProperties())
                     ->merge($attributes)
-                    ->filter(fn($value) => is_string($value)),
+                    ->filter(fn(mixed $value) => is_string($value)),
             ]);
         };
     }
 
-    /**
-     * @param ...$params
-     *
-     * @return \Illuminate\View\View
-     */
-    public static function make(...$params): View
+    public static function make(mixed ...$params): View
     {
         return resolve(static::class, $params)->render()();
     }

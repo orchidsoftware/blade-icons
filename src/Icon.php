@@ -10,8 +10,6 @@ class Icon extends HtmlString implements Stringable
 {
     /**
      * Determine if the given HTML string is empty.
-     *
-     * @return bool
      */
     public function isEmpty(): bool
     {
@@ -19,9 +17,7 @@ class Icon extends HtmlString implements Stringable
     }
 
     /**
-     * @param iterable $attributes
-     *
-     * @return string
+     * @param iterable<string, string> $attributes
      */
     public function setAttributes(iterable $attributes): string
     {
@@ -38,16 +34,13 @@ class Icon extends HtmlString implements Stringable
         collect($attributes)
             ->each(static fn(string $value, string $key) => $item->setAttribute($key, $value));
 
-        $this->html = $dom->saveHTML();
+        $this->html = $dom->saveHTML() ?: '';
 
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function __toString(): string
     {
-        return $this->toHtml() ?? '';
+        return parent::__toString();
     }
 }
