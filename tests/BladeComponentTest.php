@@ -38,7 +38,7 @@ class BladeComponentTest extends TestUnitCase
     }
 
 
-    public function testAttibutesComponent(): void
+    public function testAttributesComponent(): void
     {
         $this->app->make(IconFinder::class)
             ->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
