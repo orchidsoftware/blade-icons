@@ -44,7 +44,10 @@ class IconComponent extends Component implements Htmlable
 
     public function toHtml(): string
     {
-        return (new Icon($this->finder->loadFile($this->path)))->setAttributes($this->resolveAttributes());
+        return SvgAttributes::apply(
+            $this->finder->loadFile($this->path) ?? '',
+            $this->resolveAttributes(),
+        );
     }
 
     /**
