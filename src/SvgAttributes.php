@@ -7,17 +7,17 @@ class SvgAttributes
     /**
      * Root element name.
      */
-    private const TAG = '<svg';
+    private const ROOT_TAG = '<svg';
 
     /**
      * Attribute names accepted by the parser.
      */
-    private const NAME_PATTERN = '/^[A-Za-z_:][\w:.-]*$/';
+    private const ATTRIBUTE_NAME_PATTERN = '/^[A-Za-z_:][\w:.-]*$/';
 
     /**
      * Comments and the opening <svg> tag, allowing ">" inside quoted values.
      */
-    private const ROOT_PATTERN = '/
+    private const ROOT_TAG_PATTERN = '/
         <!-- .*? (?: --> | $ )
         | <svg (?:
             \s (?: [^<>"\'] | "[^"]*" | \'[^\']*\' )*
@@ -51,13 +51,16 @@ class SvgAttributes
     {
         $filtered = array_filter(
             is_array($attributes) ? $attributes : iterator_to_array($attributes, true),
-            static fn (string|int $name): bool => preg_match(self::NAME_PATTERN, (string) $name) === 1,
+            static fn (string|int $name): bool => preg_match(
+                self::ATTRIBUTE_NAME_PATTERN,
+                (string) $name,
+            ) === 1,
             ARRAY_FILTER_USE_KEY,
         );
 
-        $match = self::rootTag($svg);
+        $root = self::findRootTag($svg);
 
-        if ($match === null) {
+        if ($root === null) {
             return '';
         }
 
@@ -65,22 +68,22 @@ class SvgAttributes
             return $svg;
         }
 
-        [$tag, $position] = $match;
+        [$tag, $position] = $root;
 
-        return substr_replace($svg, self::applyToTag($tag, $filtered), $position, strlen($tag));
+        return substr_replace($svg, self::withAttributes($tag, $filtered), $position, strlen($tag));
     }
 
     /**
      * @return array{string, int}|null
      */
-    private static function rootTag(string $svg): ?array
+    private static function findRootTag(string $svg): ?array
     {
         $offset = 0;
 
-        while (preg_match(self::ROOT_PATTERN, $svg, $matches, PREG_OFFSET_CAPTURE, $offset) === 1) {
+        while (preg_match(self::ROOT_TAG_PATTERN, $svg, $matches, PREG_OFFSET_CAPTURE, $offset) === 1) {
             [$tag, $position] = $matches[0];
 
-            if (str_starts_with($tag, self::TAG)) {
+            if (str_starts_with($tag, self::ROOT_TAG)) {
                 return [$tag, $position];
             }
 
@@ -93,11 +96,11 @@ class SvgAttributes
     /**
      * @param array<string, string> $attributes
      */
-    private static function applyToTag(string $tag, array $attributes): string
+    private static function withAttributes(string $tag, array $attributes): string
     {
         $selfClosing = str_ends_with($tag, '/>');
         $closing = $selfClosing ? '/>' : '>';
-        $body = substr($tag, strlen(self::TAG), -strlen($closing));
+        $body = substr($tag, strlen(self::ROOT_TAG), -strlen($closing));
 
         preg_match_all(
             self::ATTRIBUTE_PATTERN,
@@ -113,10 +116,10 @@ class SvgAttributes
         }
 
         foreach ($attributes as $name => $value) {
-            $parsed[$name] = self::escape($value);
+            $parsed[$name] = self::escapeAttribute($value);
         }
 
-        $html = self::TAG;
+        $html = self::ROOT_TAG;
 
         foreach ($parsed as $name => $value) {
             $html .= $value === null
@@ -127,7 +130,7 @@ class SvgAttributes
         return $html.($selfClosing ? ' />' : '>');
     }
 
-    private static function escape(string $value): string
+    private static function escapeAttribute(string $value): string
     {
         return htmlspecialchars($value, ENT_COMPAT | ENT_XML1 | ENT_SUBSTITUTE, 'UTF-8');
     }

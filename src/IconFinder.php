@@ -10,7 +10,7 @@ class IconFinder
     private array $directories = [];
 
     /** @var array<string, string|null> */
-    private array $loaded = [];
+    private array $cache = [];
 
     private string $width = '1em';
 
@@ -22,7 +22,7 @@ class IconFinder
 
         if ($path !== false) {
             $this->directories[$prefix] = $path;
-            $this->loaded = [];
+            $this->cache = [];
         }
 
         return $this;
@@ -30,26 +30,39 @@ class IconFinder
 
     public function loadFile(string $name): ?string
     {
-        if (array_key_exists($name, $this->loaded)) {
-            return $this->loaded[$name];
+        if (array_key_exists($name, $this->cache)) {
+            return $this->cache[$name];
         }
 
+        return $this->cache[$name] = $this->find($name);
+    }
+
+    private function find(string $name): ?string
+    {
         $prefix = $this->prefix($name);
         $directory = $this->directories[$prefix] ?? null;
 
         if ($directory !== null) {
-            return $this->loaded[$name] = $this->read($this->path($name, $prefix, $directory));
+            return $this->getContent($name, $prefix, $directory);
         }
 
         foreach ($this->directories as $directory) {
-            $content = $this->read($this->path($name, $prefix, $directory));
+            $content = $this->getContent($name, $prefix, $directory);
 
-            if ($content !== null) {
-                return $this->loaded[$name] = $content;
+            if ($content) {
+                return $content;
             }
         }
 
-        return $this->loaded[$name] = null;
+        return null;
+    }
+
+    /**
+     * @return string|null
+     */
+    protected function getContent(string $name, string $prefix, string $dir)
+    {
+        return $this->readFile($this->filePath($name, $prefix, $dir));
     }
 
     private function prefix(string $name): string
@@ -59,7 +72,7 @@ class IconFinder
         return $position === false ? $name : substr($name, 0, $position);
     }
 
-    private function path(string $name, string $prefix, string $directory): string
+    private function filePath(string $name, string $prefix, string $dir): string
     {
         $file = $prefix !== $name ? substr($name, strlen($prefix)) : $name;
 
@@ -67,10 +80,10 @@ class IconFinder
             $file = substr($file, 1);
         }
 
-        return $directory.'/'.str_replace('.', '/', $file).'.svg';
+        return $dir.'/'.str_replace('.', '/', $file).'.svg';
     }
 
-    private function read(string $path): ?string
+    private function readFile(string $path): ?string
     {
         if (! is_file($path)) {
             return null;

@@ -72,6 +72,20 @@ IconComponent::make(
 );
 ```
 
+### Missing or Invalid Icons
+
+If an icon file cannot be found, or the file does not contain a valid opening `<svg>` tag, the component renders nothing:
+
+```blade
+<x-orchid-icon path="fa.missing" />
+```
+
+Only the root `<svg>` tag is checked when applying attributes. The rest of the SVG markup is rendered as-is and is not validated.
+
+### Icon Caching
+
+Each icon file is read from disk once and cached in memory by `IconFinder`. Registering a new icon directory clears the cache. In long-running processes such as Laravel Octane, restart the worker or register the directory again after changing icon files on disk.
+
 ### Default Sizes
 
 If you are using icons from the same set, it makes sense to specify a default size value:

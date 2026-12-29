@@ -118,6 +118,17 @@ class BladeComponentTest extends TestUnitCase
         $this->assertStringContainsString('stroke-width="3"', $view);
     }
 
+    public function testDoesNotRenderComponentPropertiesAsAttributes(): void
+    {
+        $this->app->make(IconFinder::class)
+            ->registerIconDirectory('feather', __DIR__ . '/stubs/feather');
+
+        $view = Blade::render('<x-orchid-icon path="feather.alert-triangle" class="test" />');
+
+        $this->assertStringNotContainsString('path="', $view);
+        $this->assertStringNotContainsString('componentName="', $view);
+    }
+
     public function testHtmlAttributesDuplicate(): void
     {
         $this->app->make(IconFinder::class)

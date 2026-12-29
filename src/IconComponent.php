@@ -42,19 +42,21 @@ class IconComponent extends Component implements Htmlable
 
     public function toHtml(): string
     {
-        return (new Icon($this->finder->loadFile($this->path)))->setAttributes($this->attributes());
+        return (new Icon($this->finder->loadFile($this->path)))->setAttributes($this->resolveAttributes());
     }
 
     /**
      * @return array<string, string>
      */
-    private function attributes(): array
+    private function resolveAttributes(): array
     {
         $attributes = $this->extractPublicProperties();
 
         foreach ($this->attributes as $name => $value) {
             $attributes[$name] = $value;
         }
+
+        unset($attributes['path'], $attributes['componentName']);
 
         return array_filter($attributes, is_string(...));
     }
@@ -63,7 +65,6 @@ class IconComponent extends Component implements Htmlable
     {
         return view('blade-icon::icon', [
             'html' => resolve(static::class, $params)->toHtml(),
-            'data' => [],
         ]);
     }
 }

@@ -43,7 +43,7 @@ class FinderTest extends TestUnitCase
         $this->assertNotNull($icon);
     }
 
-    public function testRegisterDirectoryResetsLoadedCache(): void
+    public function testRegisterDirectoryResetsCache(): void
     {
         $finder = $this->getIconFinder()
             ->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
@@ -53,6 +53,30 @@ class FinderTest extends TestUnitCase
         $finder->registerIconDirectory('bar', __DIR__ . '/stubs/bar');
 
         $this->assertNotNull($finder->loadFile('bar.kidney'));
+    }
+
+    public function testLoadFileCachesHitsAndMisses(): void
+    {
+        $finder = new class extends IconFinder
+        {
+            public int $lookups = 0;
+
+            protected function getContent(string $name, string $prefix, string $dir)
+            {
+                $this->lookups++;
+
+                return parent::getContent($name, $prefix, $dir);
+            }
+        };
+
+        $finder->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
+
+        $finder->loadFile('foo.house');
+        $finder->loadFile('foo.house');
+        $finder->loadFile('foo.missing');
+        $finder->loadFile('foo.missing');
+
+        $this->assertSame(2, $finder->lookups);
     }
 
     public function testRegisterSingleton(): void
