@@ -14,6 +14,9 @@
         "phpstan/phpstan": "^2.4",
         "rector/rector": "^2.9"
     },
+    "suggest": {
+        "laravel/octane": "Clears cached icons automatically between Octane operations."
+    },
     "authors": [
         {
             "name": "tabuna",

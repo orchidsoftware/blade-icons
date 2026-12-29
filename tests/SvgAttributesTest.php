@@ -120,4 +120,22 @@ class SvgAttributesTest extends TestCase
 
         $this->assertSame('<svg data-label="a&quot;b" class="icon"></svg>', $result);
     }
+
+    public function testPreservesBooleanAttributes(): void
+    {
+        $result = SvgAttributes::apply('<svg hidden></svg>', [
+            'class' => 'icon',
+        ]);
+
+        $this->assertSame('<svg hidden class="icon"></svg>', $result);
+    }
+
+    public function testQuotesUnquotedAttributeValues(): void
+    {
+        $result = SvgAttributes::apply('<svg data-width=24></svg>', [
+            'class' => 'icon',
+        ]);
+
+        $this->assertSame('<svg data-width="24" class="icon"></svg>', $result);
+    }
 }

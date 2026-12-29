@@ -16,17 +16,7 @@ class IconServiceProviderTest extends TestUnitCase
 {
     public function testOctaneClearsCacheAfterEveryOperation(): void
     {
-        $finder = new class extends IconFinder
-        {
-            public int $lookups = 0;
-
-            protected function getContent(string $name, string $prefix, string $dir)
-            {
-                $this->lookups++;
-
-                return parent::getContent($name, $prefix, $dir);
-            }
-        };
+        $finder = new CountingIconFinder();
 
         $this->app->instance(IconFinder::class, $finder);
         $finder->registerIconDirectory('foo', __DIR__ . '/stubs/foo');

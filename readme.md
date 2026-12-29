@@ -80,7 +80,7 @@ If an icon file cannot be found, or the file does not contain a valid opening `<
 <x-orchid-icon path="fa.missing" />
 ```
 
-Only the root `<svg>` tag is checked when applying attributes. The rest of the SVG markup is rendered as-is and is not validated.
+Only the root `<svg>` tag is checked when applying attributes. The rest of the SVG markup is rendered as-is and is not validated. Attributes with invalid names are ignored, and attribute values are escaped.
 
 ### Icon Caching
 

@@ -57,17 +57,7 @@ class FinderTest extends TestUnitCase
 
     public function testLoadFileCachesHitsAndMisses(): void
     {
-        $finder = new class extends IconFinder
-        {
-            public int $lookups = 0;
-
-            protected function getContent(string $name, string $prefix, string $dir)
-            {
-                $this->lookups++;
-
-                return parent::getContent($name, $prefix, $dir);
-            }
-        };
+        $finder = new CountingIconFinder();
 
         $finder->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
 
@@ -81,17 +71,7 @@ class FinderTest extends TestUnitCase
 
     public function testClearCacheReloadsIcons(): void
     {
-        $finder = new class extends IconFinder
-        {
-            public int $lookups = 0;
-
-            protected function getContent(string $name, string $prefix, string $dir)
-            {
-                $this->lookups++;
-
-                return parent::getContent($name, $prefix, $dir);
-            }
-        };
+        $finder = new CountingIconFinder();
 
         $finder->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
 

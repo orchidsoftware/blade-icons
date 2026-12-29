@@ -112,7 +112,11 @@ class SvgAttributes
         $parsed = [];
 
         foreach ($matches as $match) {
-            $parsed[$match[1]] = $match['double'] ?? $match['single'] ?? $match['unquoted'];
+            $value = $match['double'] ?? $match['single'] ?? $match['unquoted'];
+
+            $parsed[$match[1]] = $value === null
+                ? null
+                : str_replace('"', '&quot;', $value);
         }
 
         foreach ($attributes as $name => $value) {
@@ -124,7 +128,7 @@ class SvgAttributes
         foreach ($parsed as $name => $value) {
             $html .= $value === null
                 ? ' '.$name
-                : ' '.$name.'="'.str_replace('"', '&quot;', $value).'"';
+                : ' '.$name.'="'.$value.'"';
         }
 
         return $html.($selfClosing ? ' />' : '>');
