@@ -7,6 +7,8 @@ namespace Orchid\Icons\Tests;
 use Illuminate\Support\Facades\Blade;
 use Orchid\Icons\IconComponent;
 use Orchid\Icons\IconFinder;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 
 class BladeComponentTest extends TestUnitCase
 {
@@ -17,7 +19,8 @@ class BladeComponentTest extends TestUnitCase
         $this->artisan('view:clear');
     }
 
-    public function testWithPrefixComponent(): void
+    #[Test]
+    public function withPrefixComponent(): void
     {
         $this->app->make(IconFinder::class)
             ->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
@@ -27,7 +30,8 @@ class BladeComponentTest extends TestUnitCase
         $this->assertNotEmpty($view);
     }
 
-    public function testOnlyNameComponent(): void
+    #[Test]
+    public function onlyNameComponent(): void
     {
         $this->app->make(IconFinder::class)
             ->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
@@ -38,7 +42,8 @@ class BladeComponentTest extends TestUnitCase
     }
 
 
-    public function testAttributesComponent(): void
+    #[Test]
+    public function attributesComponent(): void
     {
         $this->app->make(IconFinder::class)
             ->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
@@ -56,7 +61,8 @@ class BladeComponentTest extends TestUnitCase
     /**
      * https://github.com/laravel/framework/issues/32254
      */
-    public function testLongContentComponent(): void
+    #[Test]
+    public function longContentComponent(): void
     {
         $this->app->make(IconFinder::class)
             ->registerIconDirectory('empty', __DIR__ . '/stubs');
@@ -66,7 +72,8 @@ class BladeComponentTest extends TestUnitCase
         $this->assertEmpty($view);
     }
 
-    public function testDefaultIconSize(): void
+    #[Test]
+    public function defaultIconSize(): void
     {
         $this->app->make(IconFinder::class)
             ->setSize('54px', '54px')
@@ -78,7 +85,8 @@ class BladeComponentTest extends TestUnitCase
         $this->assertStringContainsString('width="54px"', $view);
     }
 
-    public function testMixedIconWithoutPath(): void
+    #[Test]
+    public function mixedIconWithoutPath(): void
     {
         $this->app->make(IconFinder::class)
             ->setSize('54px', '54px')
@@ -91,7 +99,8 @@ class BladeComponentTest extends TestUnitCase
         $this->assertEmpty($view);
     }
 
-    public function testBrokenIcon(): void
+    #[Test]
+    public function brokenIcon(): void
     {
         $this->app->make(IconFinder::class)
             ->registerIconDirectory('broken', __DIR__ . '/stubs/broken');
@@ -101,7 +110,8 @@ class BladeComponentTest extends TestUnitCase
         $this->assertEmpty($view);
     }
 
-    public function testHtmlAttributes(): void
+    #[Test]
+    public function htmlAttributes(): void
     {
         $this->app->make(IconFinder::class)
             ->setSize('54px', '54px')
@@ -118,7 +128,8 @@ class BladeComponentTest extends TestUnitCase
         $this->assertStringContainsString('stroke-width="3"', $view);
     }
 
-    public function testDoesNotRenderComponentPropertiesAsAttributes(): void
+    #[Test]
+    public function doesNotRenderComponentPropertiesAsAttributes(): void
     {
         $this->app->make(IconFinder::class)
             ->registerIconDirectory('feather', __DIR__ . '/stubs/feather');
@@ -129,20 +140,22 @@ class BladeComponentTest extends TestUnitCase
         $this->assertStringNotContainsString('componentName="', $view);
     }
 
-    public function testHtmlAttributesDuplicate(): void
+    #[Test]
+    #[TestWith(['<x-orchid-icon path="feather.alert-triangle" id="2" :id="3" />', 'id="3"'])]
+    #[TestWith(['<x-orchid-icon path="feather.alert-triangle" :id="3" id="2" />', 'id="2"'])]
+    public function htmlAttributesDuplicate(string $component, string $expectedId): void
     {
         $this->app->make(IconFinder::class)
             ->setSize('54px', '54px')
             ->registerIconDirectory('feather', __DIR__ . '/stubs/feather');
 
-        $view = Blade::render('<x-orchid-icon path="feather.alert-triangle" id="2" :id="3" />');
-        $this->assertStringContainsString('id="3"', $view);
+        $view = Blade::render($component);
 
-        $view = Blade::render('<x-orchid-icon path="feather.alert-triangle" :id="3" id="2" />');
-        $this->assertStringContainsString('id="2"', $view);
+        $this->assertStringContainsString($expectedId, $view);
     }
 
-    public function testEscapesAttributeValuesOnce(): void
+    #[Test]
+    public function escapesAttributeValuesOnce(): void
     {
         $this->app->make(IconFinder::class)
             ->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
@@ -164,7 +177,8 @@ class BladeComponentTest extends TestUnitCase
         $this->assertStringContainsString('data-label="a&amp;amp;b"', $view);
     }
 
-    public function testIgnoresNonStringAttributes(): void
+    #[Test]
+    public function ignoresNonStringAttributes(): void
     {
         $this->app->make(IconFinder::class)
             ->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
@@ -177,7 +191,8 @@ class BladeComponentTest extends TestUnitCase
         $this->assertStringNotContainsString('data-count', $view);
     }
 
-    public function testAverageSpeed(): void
+    #[Test]
+    public function averageSpeed(): void
     {
         $this->app->make(IconFinder::class)
             ->setSize('54px', '54px')
@@ -190,7 +205,8 @@ class BladeComponentTest extends TestUnitCase
         });
     }
 
-    public function testStaticRender():void
+    #[Test]
+    public function staticRender(): void
     {
         $this->app->make(IconFinder::class)
             ->setSize('54px', '54px')

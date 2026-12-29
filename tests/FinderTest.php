@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Orchid\Icons\Tests;
 
 use Orchid\Icons\IconFinder;
+use PHPUnit\Framework\Attributes\Test;
 
 class FinderTest extends TestUnitCase
 {
 
-    public function testMissingDirectoryDoesNotBreakLookup(): void
+    #[Test]
+    public function missingDirectoryDoesNotBreakLookup(): void
     {
         $finder = $this->getIconFinder()
             ->registerIconDirectory('missing', __DIR__ . '/stubs/missing');
@@ -17,7 +19,8 @@ class FinderTest extends TestUnitCase
         $this->assertNull($finder->loadFile('missing.house'));
     }
 
-    public function testRegisterOneRegister(): void
+    #[Test]
+    public function registerOneRegister(): void
     {
         $finder = $this->getIconFinder()
             ->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
@@ -30,7 +33,8 @@ class FinderTest extends TestUnitCase
         $this->assertNull($iconNotFound);
     }
 
-    public function testRegisterManyDirectory(): void
+    #[Test]
+    public function registerManyDirectory(): void
     {
         $finder = $this->getIconFinder()
             ->registerIconDirectory('foo', __DIR__ . '/stubs/foo')
@@ -43,7 +47,8 @@ class FinderTest extends TestUnitCase
         $this->assertNotNull($icon);
     }
 
-    public function testRegisterDirectoryResetsCache(): void
+    #[Test]
+    public function registerDirectoryResetsCache(): void
     {
         $finder = $this->getIconFinder()
             ->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
@@ -55,7 +60,8 @@ class FinderTest extends TestUnitCase
         $this->assertNotNull($finder->loadFile('bar.kidney'));
     }
 
-    public function testLoadFileCachesHitsAndMisses(): void
+    #[Test]
+    public function loadFileCachesHitsAndMisses(): void
     {
         $finder = new CountingIconFinder();
 
@@ -69,7 +75,8 @@ class FinderTest extends TestUnitCase
         $this->assertSame(2, $finder->lookups);
     }
 
-    public function testClearCacheReloadsIcons(): void
+    #[Test]
+    public function clearCacheReloadsIcons(): void
     {
         $finder = new CountingIconFinder();
 
@@ -83,7 +90,8 @@ class FinderTest extends TestUnitCase
         $this->assertSame(2, $finder->lookups);
     }
 
-    public function testUnreadableFileIsTreatedAsMissing(): void
+    #[Test]
+    public function unreadableFileIsTreatedAsMissing(): void
     {
         if (PHP_OS_FAMILY === 'Windows' || (function_exists('posix_geteuid') && posix_geteuid() === 0)) {
             $this->markTestSkipped('File permissions cannot be simulated on Windows or as root.');
@@ -108,7 +116,8 @@ class FinderTest extends TestUnitCase
         }
     }
 
-    public function testRegisterSingleton(): void
+    #[Test]
+    public function registerSingleton(): void
     {
         $this->getIconFinder()
             ->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
@@ -118,7 +127,8 @@ class FinderTest extends TestUnitCase
         $this->assertNotNull($otherFinderIcon);
     }
 
-    public function testRegisterManyIcon(): void
+    #[Test]
+    public function registerManyIcon(): void
     {
         $start = microtime(true);
         $iconArrayNotFound = [];
@@ -134,7 +144,8 @@ class FinderTest extends TestUnitCase
         $this->assertLessThan($delta_first * 2, $delta_second, '$delta_first: ' . $delta_first . ', $delta_second: ' . $delta_second);
     }
 
-    public function testRegisterNotIcon(): void
+    #[Test]
+    public function registerNotIcon(): void
     {
         $start = microtime(true);
         $iconArrayNotFound = [];

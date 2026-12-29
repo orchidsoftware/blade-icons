@@ -12,11 +12,13 @@ use Laravel\Octane\Events\RequestTerminated;
 use Laravel\Octane\Events\TaskTerminated;
 use Laravel\Octane\Events\TickTerminated;
 use Orchid\Icons\IconFinder;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpFoundation\Response;
 
 class IconServiceProviderTest extends TestUnitCase
 {
-    public function testOctaneClearsCacheAfterEveryOperation(): void
+    #[Test]
+    public function octaneClearsCacheAfterEveryOperation(): void
     {
         $events = $this->app->make(Dispatcher::class);
 
