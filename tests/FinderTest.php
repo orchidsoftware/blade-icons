@@ -79,6 +79,30 @@ class FinderTest extends TestUnitCase
         $this->assertSame(2, $finder->lookups);
     }
 
+    public function testClearCacheReloadsIcons(): void
+    {
+        $finder = new class extends IconFinder
+        {
+            public int $lookups = 0;
+
+            protected function getContent(string $name, string $prefix, string $dir)
+            {
+                $this->lookups++;
+
+                return parent::getContent($name, $prefix, $dir);
+            }
+        };
+
+        $finder->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
+
+        $finder->loadFile('foo.house');
+        $finder->loadFile('foo.house');
+        $finder->clearCache();
+        $finder->loadFile('foo.house');
+
+        $this->assertSame(2, $finder->lookups);
+    }
+
     public function testRegisterSingleton(): void
     {
         $this->getIconFinder()

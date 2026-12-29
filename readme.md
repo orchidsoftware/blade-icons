@@ -84,7 +84,13 @@ Only the root `<svg>` tag is checked when applying attributes. The rest of the S
 
 ### Icon Caching
 
-Each icon file is read from disk once and cached in memory by `IconFinder`. Registering a new icon directory clears the cache. In long-running processes such as Laravel Octane, restart the worker or register the directory again after changing icon files on disk.
+Each icon file is read from disk once and cached in memory by `IconFinder`. Registering a new icon directory clears the cache. When running under Laravel Octane, the cache is cleared automatically after every request, task, and tick, so icon files may change on disk without restarting workers.
+
+You may clear the cache manually in any long-running process:
+
+```php
+app(IconFinder::class)->clearCache();
+```
 
 ### Default Sizes
 

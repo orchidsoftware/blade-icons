@@ -22,10 +22,15 @@ class IconFinder
 
         if ($path !== false) {
             $this->directories[$prefix] = $path;
-            $this->cache = [];
+            $this->clearCache();
         }
 
         return $this;
+    }
+
+    public function clearCache(): void
+    {
+        $this->cache = [];
     }
 
     public function loadFile(string $name): ?string

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Orchid\Icons;
 
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Octane\Contracts\OperationTerminated;
 
 class IconServiceProvider extends ServiceProvider
 {
@@ -19,6 +21,14 @@ class IconServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/../views/', 'blade-icon');
 
         Blade::component('orchid-icon', IconComponent::class);
+    }
+
+    public function boot(Dispatcher $events): void
+    {
+        $events->listen(
+            OperationTerminated::class,
+            fn () => $this->app->make(IconFinder::class)->clearCache(),
+        );
     }
 }
 
