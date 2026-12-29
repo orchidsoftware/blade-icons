@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Orchid\Icons;
 
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\View\Component;
 use Illuminate\View\View;
 
-class IconComponent extends Component
+class IconComponent extends Component implements Htmlable
 {
+    /** @var array<int, string> */
+    protected $except = ['toHtml', 'path', 'componentName'];
+
     /**
      * Create a new component instance.
      */
@@ -23,6 +27,7 @@ class IconComponent extends Component
         public ?string $fill = 'currentColor',
     )
     {
+        $this->attributes = $this->newAttributeBag();
         $this->width ??= $finder->getDefaultWidth();
         $this->height ??= $finder->getDefaultHeight();
     }
@@ -30,24 +35,42 @@ class IconComponent extends Component
     /**
      * Get the view / contents that represent the component.
      *
-     * @return callable
+     * @return Htmlable
      */
-    public function render(): callable
+    public function render()
     {
-        return function (array $data = []) {
-            $attributes = $data['attributes'] ?? [];
+        return $this;
+    }
 
-            return view('blade-icon::icon', [
-                'html' => $this->finder->loadFile($this->path),
-                'data' => collect($this->extractPublicProperties())
-                    ->merge($attributes)
-                    ->filter(fn(mixed $value) => is_string($value)),
-            ]);
-        };
+    public function toHtml(): string
+    {
+        return SvgAttributes::apply(
+            $this->finder->loadFile($this->path) ?? '',
+            $this->resolveAttributes(),
+        );
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function resolveAttributes(): array
+    {
+        $attributes = $this->extractPublicProperties();
+
+        // Blade escapes bound attributes before they reach the component.
+        foreach ($this->attributes as $name => $value) {
+            $attributes[$name] = is_string($value)
+                ? html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8')
+                : $value;
+        }
+
+        return array_filter($attributes, is_string(...));
     }
 
     public static function make(mixed ...$params): View
     {
-        return resolve(static::class, $params)->render()();
+        return view('blade-icon::icon', [
+            'html' => resolve(static::class, $params)->toHtml(),
+        ]);
     }
 }

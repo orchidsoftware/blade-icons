@@ -91,6 +91,16 @@ class BladeComponentTest extends TestUnitCase
         $this->assertEmpty($view);
     }
 
+    public function testBrokenIcon(): void
+    {
+        $this->app->make(IconFinder::class)
+            ->registerIconDirectory('broken', __DIR__ . '/stubs/broken');
+
+        $view = Blade::render('<x-orchid-icon path="broken.invalid" class="icon" />');
+
+        $this->assertEmpty($view);
+    }
+
     public function testHtmlAttributes(): void
     {
         $this->app->make(IconFinder::class)
@@ -108,6 +118,17 @@ class BladeComponentTest extends TestUnitCase
         $this->assertStringContainsString('stroke-width="3"', $view);
     }
 
+    public function testDoesNotRenderComponentPropertiesAsAttributes(): void
+    {
+        $this->app->make(IconFinder::class)
+            ->registerIconDirectory('feather', __DIR__ . '/stubs/feather');
+
+        $view = Blade::render('<x-orchid-icon path="feather.alert-triangle" class="test" />');
+
+        $this->assertStringNotContainsString('path="', $view);
+        $this->assertStringNotContainsString('componentName="', $view);
+    }
+
     public function testHtmlAttributesDuplicate(): void
     {
         $this->app->make(IconFinder::class)
@@ -119,6 +140,41 @@ class BladeComponentTest extends TestUnitCase
 
         $view = Blade::render('<x-orchid-icon path="feather.alert-triangle" :id="3" id="2" />');
         $this->assertStringContainsString('id="2"', $view);
+    }
+
+    public function testEscapesAttributeValuesOnce(): void
+    {
+        $this->app->make(IconFinder::class)
+            ->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
+
+        $view = Blade::render(
+            '<x-orchid-icon path="foo.house" data-label="a&b" data-entity="a&amp;b" :data-bound="$label" :data-quote="$quote" />',
+            ['label' => 'a&b', 'quote' => 'a"b'],
+        );
+
+        $this->assertStringContainsString('data-label="a&amp;b"', $view);
+        $this->assertStringContainsString('data-entity="a&amp;b"', $view);
+        $this->assertStringContainsString('data-bound="a&amp;b"', $view);
+        $this->assertStringContainsString('data-quote="a&quot;b"', $view);
+
+        $view = Blade::render('<x-orchid-icon path="foo.house" :data-label="$label" />', [
+            'label' => 'a&amp;b',
+        ]);
+
+        $this->assertStringContainsString('data-label="a&amp;amp;b"', $view);
+    }
+
+    public function testIgnoresNonStringAttributes(): void
+    {
+        $this->app->make(IconFinder::class)
+            ->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
+
+        $view = Blade::render('<x-orchid-icon path="foo.house" :data-active="true" :data-count="$count" />', [
+            'count' => 3,
+        ]);
+
+        $this->assertStringNotContainsString('data-active', $view);
+        $this->assertStringNotContainsString('data-count', $view);
     }
 
     public function testAverageSpeed(): void

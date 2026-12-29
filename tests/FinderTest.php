@@ -43,6 +43,71 @@ class FinderTest extends TestUnitCase
         $this->assertNotNull($icon);
     }
 
+    public function testRegisterDirectoryResetsCache(): void
+    {
+        $finder = $this->getIconFinder()
+            ->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
+
+        $this->assertNull($finder->loadFile('bar.kidney'));
+
+        $finder->registerIconDirectory('bar', __DIR__ . '/stubs/bar');
+
+        $this->assertNotNull($finder->loadFile('bar.kidney'));
+    }
+
+    public function testLoadFileCachesHitsAndMisses(): void
+    {
+        $finder = new CountingIconFinder();
+
+        $finder->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
+
+        $finder->loadFile('foo.house');
+        $finder->loadFile('foo.house');
+        $finder->loadFile('foo.missing');
+        $finder->loadFile('foo.missing');
+
+        $this->assertSame(2, $finder->lookups);
+    }
+
+    public function testClearCacheReloadsIcons(): void
+    {
+        $finder = new CountingIconFinder();
+
+        $finder->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
+
+        $finder->loadFile('foo.house');
+        $finder->loadFile('foo.house');
+        $finder->clearCache();
+        $finder->loadFile('foo.house');
+
+        $this->assertSame(2, $finder->lookups);
+    }
+
+    public function testUnreadableFileIsTreatedAsMissing(): void
+    {
+        if (PHP_OS_FAMILY === 'Windows' || (function_exists('posix_geteuid') && posix_geteuid() === 0)) {
+            $this->markTestSkipped('File permissions cannot be simulated on Windows or as root.');
+        }
+
+        $directory = sys_get_temp_dir().'/blade-icons-'.uniqid();
+        $file = $directory.'/locked.svg';
+
+        mkdir($directory);
+        file_put_contents($file, '<svg></svg>');
+        chmod($file, 0000);
+
+        try {
+            $finder = $this->getIconFinder()
+                ->registerIconDirectory('locked', $directory);
+
+            $this->assertNull($finder->loadFile('locked.locked'));
+        } finally {
+            chmod($file, 0644);
+            unlink($file);
+            rmdir($directory);
+        }
+    }
+
     public function testRegisterSingleton(): void
     {
         $this->getIconFinder()

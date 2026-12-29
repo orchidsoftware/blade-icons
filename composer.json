@@ -4,15 +4,18 @@
     "type": "library",
     "license": "MIT",
     "require": {
-        "laravel/framework": "^12.0 || ^13.0",
-        "ext-dom": "*"
+        "laravel/framework": "^12.0 || ^13.0"
     },
     "require-dev": {
         "cosmira/soda": "^3.0",
         "larastan/larastan": "^3.14",
+        "laravel/octane": "^2.28",
         "orchestra/testbench": "^10.0 || ^11.0",
         "phpstan/phpstan": "^2.4",
         "rector/rector": "^2.9"
+    },
+    "suggest": {
+        "laravel/octane": "Clears cached icons automatically between Octane operations."
     },
     "authors": [
         {
