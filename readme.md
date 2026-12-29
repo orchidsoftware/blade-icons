@@ -80,11 +80,13 @@ If an icon file cannot be found, or the file does not contain a valid opening `<
 <x-orchid-icon path="fa.missing" />
 ```
 
-Only the root `<svg>` tag is checked when applying attributes. The rest of the SVG markup is rendered as-is and is not validated. Attributes with invalid names are ignored, and attribute values are escaped once, including attributes bound in Blade.
+Only the opening `<svg>` tag is parsed when applying attributes. The rest of the markup, including the closing tag, is rendered as-is and is not validated. Attributes with invalid names are ignored.
+
+Attribute values are escaped once, including attributes bound in Blade. Entities already present in a PHP value are preserved as literal text: passing `a&amp;b` renders `a&amp;amp;b`.
 
 ### Icon Caching
 
-Each icon file is read from disk once and cached in memory by `IconFinder`. Registering a new icon directory clears the cache. When running under Laravel Octane, the cache is cleared automatically after every request, task, and tick, so icon files may change on disk without restarting workers.
+Each icon file is read from disk once and cached in memory by `IconFinder`. Both found and missing icons are cached. Registering a new icon directory clears the cache. When running under Laravel Octane, the cache is cleared automatically after every operation through the `OperationTerminated` event, so icon files may change on disk without restarting workers.
 
 You may clear the cache manually in any long-running process:
 

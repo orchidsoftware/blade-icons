@@ -3,9 +3,8 @@
 namespace Orchid\Icons;
 
 use Illuminate\Support\HtmlString;
-use Stringable;
 
-class Icon extends HtmlString implements Stringable
+class Icon extends HtmlString
 {
     /**
      * Determine if the given HTML string is empty.
@@ -25,10 +24,5 @@ class Icon extends HtmlString implements Stringable
         }
 
         return $this->html = SvgAttributes::apply($this->html, $attributes);
-    }
-
-    public function __toString(): string
-    {
-        return parent::__toString();
     }
 }
