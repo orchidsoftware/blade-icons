@@ -34,8 +34,10 @@ class IconComponent extends Component implements Htmlable
 
     /**
      * Get the view / contents that represent the component.
+     *
+     * @return Htmlable
      */
-    public function render(): Htmlable
+    public function render()
     {
         return $this;
     }

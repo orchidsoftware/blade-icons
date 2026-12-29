@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Orchid\Icons;
 
+use Exception;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
+
+use function Illuminate\Filesystem\join_paths;
+
 class IconFinder
 {
     /** @var array<string, string> */
@@ -72,31 +78,25 @@ class IconFinder
 
     private function prefix(string $name): string
     {
-        $position = strpos($name, '.');
-
-        return $position === false ? $name : substr($name, 0, $position);
+        return Str::before($name, '.');
     }
 
     private function filePath(string $name, string $prefix, string $dir): string
     {
-        $file = $prefix !== $name ? substr($name, strlen($prefix)) : $name;
+        $file = $prefix === $name ? $name : Str::after($name, $prefix);
 
-        if (str_starts_with($file, '.')) {
-            $file = substr($file, 1);
-        }
+        $file = Str::replace('.', '/', Str::chopStart($file, '.'));
 
-        return $dir.'/'.str_replace('.', '/', $file).'.svg';
+        return join_paths($dir, $file.'.svg');
     }
 
     private function readFile(string $path): ?string
     {
-        if (! is_file($path)) {
+        try {
+            return File::get($path);
+        } catch (Exception) {
             return null;
         }
-
-        $content = file_get_contents($path);
-
-        return $content === false ? null : $content;
     }
 
     public function setSize(string $width = '1em', string $height = '1em'): IconFinder

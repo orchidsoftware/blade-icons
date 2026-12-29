@@ -83,6 +83,31 @@ class FinderTest extends TestUnitCase
         $this->assertSame(2, $finder->lookups);
     }
 
+    public function testUnreadableFileIsTreatedAsMissing(): void
+    {
+        if (PHP_OS_FAMILY === 'Windows' || (function_exists('posix_geteuid') && posix_geteuid() === 0)) {
+            $this->markTestSkipped('File permissions cannot be simulated on Windows or as root.');
+        }
+
+        $directory = sys_get_temp_dir().'/blade-icons-'.uniqid();
+        $file = $directory.'/locked.svg';
+
+        mkdir($directory);
+        file_put_contents($file, '<svg></svg>');
+        chmod($file, 0000);
+
+        try {
+            $finder = $this->getIconFinder()
+                ->registerIconDirectory('locked', $directory);
+
+            $this->assertNull($finder->loadFile('locked.locked'));
+        } finally {
+            chmod($file, 0644);
+            unlink($file);
+            rmdir($directory);
+        }
+    }
+
     public function testRegisterSingleton(): void
     {
         $this->getIconFinder()

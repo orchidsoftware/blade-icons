@@ -7,6 +7,7 @@ namespace Orchid\Icons\Tests;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
+use Laravel\Octane\Contracts\OperationTerminated;
 use Laravel\Octane\Events\RequestTerminated;
 use Laravel\Octane\Events\TaskTerminated;
 use Laravel\Octane\Events\TickTerminated;
@@ -28,6 +29,24 @@ class IconServiceProviderTest extends TestUnitCase
             ),
             static fn (Application $app, Application $sandbox) => new TaskTerminated($app, $sandbox, null, null),
             static fn (Application $app, Application $sandbox) => new TickTerminated($app, $sandbox),
+            static fn (Application $app, Application $sandbox) => new class($app, $sandbox) implements OperationTerminated
+            {
+                public function __construct(
+                    private readonly Application $app,
+                    private readonly Application $sandbox,
+                ) {
+                }
+
+                public function app(): Application
+                {
+                    return $this->app;
+                }
+
+                public function sandbox(): Application
+                {
+                    return $this->sandbox;
+                }
+            },
         ];
 
         foreach ($operations as $operation) {
