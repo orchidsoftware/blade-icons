@@ -50,7 +50,7 @@ class IconFinder
 
     private function find(string $name): ?string
     {
-        $prefix = $this->prefix($name);
+        $prefix = Str::before($name, '.');
         $directory = $this->directories[$prefix] ?? null;
 
         if ($directory !== null) {
@@ -74,11 +74,6 @@ class IconFinder
     protected function getContent(string $name, string $prefix, string $dir)
     {
         return $this->readFile($this->filePath($name, $prefix, $dir));
-    }
-
-    private function prefix(string $name): string
-    {
-        return Str::before($name, '.');
     }
 
     private function filePath(string $name, string $prefix, string $dir): string

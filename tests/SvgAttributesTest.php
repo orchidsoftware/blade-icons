@@ -33,7 +33,7 @@ class SvgAttributesTest extends TestCase
             'data-label' => 'a&b<c>d"e\'f',
         ]);
 
-        $this->assertStringContainsString('data-label="a&amp;b&lt;c&gt;d&quot;e\'f"', $result);
+        $this->assertStringContainsString('data-label="a&amp;b&lt;c&gt;d&quot;e&#039;f"', $result);
     }
 
     public function testReturnsOriginalMarkupWithoutAttributes(): void

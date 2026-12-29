@@ -120,7 +120,7 @@ class SvgAttributes
         }
 
         foreach ($attributes as $name => $value) {
-            $parsed[$name] = self::escapeAttribute($value);
+            $parsed[$name] = e($value);
         }
 
         $html = self::ROOT_TAG;
@@ -132,10 +132,5 @@ class SvgAttributes
         }
 
         return $html.($selfClosing ? ' />' : '>');
-    }
-
-    private static function escapeAttribute(string $value): string
-    {
-        return htmlspecialchars($value, ENT_COMPAT | ENT_XML1 | ENT_SUBSTITUTE, 'UTF-8');
     }
 }
