@@ -6,13 +6,16 @@ namespace Orchid\Icons\Tests;
 
 use ArrayIterator;
 use Orchid\Icons\SvgAttributes;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 class SvgAttributesTest extends TestCase
 {
     private const SVG = '<svg xmlns="http://www.w3.org/2000/svg" stroke-width="2"><path d="M0 0"/></svg>';
 
-    public function testSetsAndReplacesAttributes(): void
+    #[Test]
+    public function setsAndReplacesAttributes(): void
     {
         $result = SvgAttributes::apply(self::SVG, [
             'stroke-width' => '3',
@@ -27,7 +30,8 @@ class SvgAttributesTest extends TestCase
         $this->assertStringNotContainsString('stroke-width="2"', $result);
     }
 
-    public function testEscapesAttributeValues(): void
+    #[Test]
+    public function escapesAttributeValues(): void
     {
         $result = SvgAttributes::apply(self::SVG, [
             'data-label' => 'a&b<c>d"e\'f',
@@ -36,27 +40,35 @@ class SvgAttributesTest extends TestCase
         $this->assertStringContainsString('data-label="a&amp;b&lt;c&gt;d&quot;e&#039;f"', $result);
     }
 
-    public function testReturnsOriginalMarkupWithoutAttributes(): void
+    #[Test]
+    public function returnsOriginalMarkupWithoutAttributes(): void
     {
         $svg = '<svg><path/></svg>';
 
         $this->assertSame($svg, SvgAttributes::apply($svg, []));
     }
 
-    public function testReturnsEmptyStringWithoutSvgRoot(): void
+    #[Test]
+    public function returnsEmptyStringWithoutSvgRoot(): void
     {
         $this->assertSame('', SvgAttributes::apply('<div>icon</div>', ['class' => 'icon']));
     }
 
-    public function testReturnsEmptyStringForBrokenRootTag(): void
+    /**
+     * @param array<string, string> $attributes
+     */
+    #[Test]
+    #[TestWith(['<svg class="broken"'])]
+    #[TestWith(['<svg class="broken"', []])]
+    #[TestWith(['<svg class="broken" <path/>', ['class' => 'icon']])]
+    #[TestWith(['<!-- <svg class="broken">', ['class' => 'icon']])]
+    public function returnsEmptyStringForBrokenRootTag(string $svg, array $attributes = []): void
     {
-        $this->assertSame('', SvgAttributes::apply('<svg class="broken"', ['class' => 'icon']));
-        $this->assertSame('', SvgAttributes::apply('<svg class="broken"', []));
-        $this->assertSame('', SvgAttributes::apply('<svg class="broken" <path/>', ['class' => 'icon']));
-        $this->assertSame('', SvgAttributes::apply('<!-- <svg class="broken">', ['class' => 'icon']));
+        $this->assertSame('', SvgAttributes::apply($svg, $attributes));
     }
 
-    public function testKeepsClosingRootTag(): void
+    #[Test]
+    public function keepsClosingRootTag(): void
     {
         $this->assertSame(
             '<svg class="new"></svg>',
@@ -64,7 +76,8 @@ class SvgAttributesTest extends TestCase
         );
     }
 
-    public function testIgnoresCommentsBeforeRootTag(): void
+    #[Test]
+    public function ignoresCommentsBeforeRootTag(): void
     {
         $svg = "<?xml version=\"1.0\"?>\n<!-- <svg class=\"commented\"></svg> -->\n<svg class=\"icon\"></svg>";
 
@@ -76,7 +89,8 @@ class SvgAttributesTest extends TestCase
         );
     }
 
-    public function testHandlesSelfClosingRootElement(): void
+    #[Test]
+    public function handlesSelfClosingRootElement(): void
     {
         $result = SvgAttributes::apply('<svg class="old"/>', [
             'class' => 'new',
@@ -85,14 +99,16 @@ class SvgAttributesTest extends TestCase
         $this->assertSame('<svg class="new" />', $result);
     }
 
-    public function testAcceptsIterableAttributes(): void
+    #[Test]
+    public function acceptsIterableAttributes(): void
     {
         $result = SvgAttributes::apply(self::SVG, new ArrayIterator(['class' => 'icon']));
 
         $this->assertStringContainsString('class="icon"', $result);
     }
 
-    public function testIgnoresInvalidAttributeNames(): void
+    #[Test]
+    public function ignoresInvalidAttributeNames(): void
     {
         $result = SvgAttributes::apply(self::SVG, [
             'class' => 'icon',
@@ -103,7 +119,8 @@ class SvgAttributesTest extends TestCase
         $this->assertStringNotContainsString('onclick', $result);
     }
 
-    public function testHandlesGreaterThanInsideQuotedAttributeValue(): void
+    #[Test]
+    public function handlesGreaterThanInsideQuotedAttributeValue(): void
     {
         $result = SvgAttributes::apply('<svg data-label="a>b" class="old"><path/></svg>', [
             'class' => 'new',
@@ -112,7 +129,8 @@ class SvgAttributesTest extends TestCase
         $this->assertSame('<svg data-label="a>b" class="new"><path/></svg>', $result);
     }
 
-    public function testReQuotesSingleQuotedAttributeValues(): void
+    #[Test]
+    public function reQuotesSingleQuotedAttributeValues(): void
     {
         $result = SvgAttributes::apply("<svg data-label='a\"b'></svg>", [
             'class' => 'icon',
@@ -121,7 +139,8 @@ class SvgAttributesTest extends TestCase
         $this->assertSame('<svg data-label="a&quot;b" class="icon"></svg>', $result);
     }
 
-    public function testPreservesBooleanAttributes(): void
+    #[Test]
+    public function preservesBooleanAttributes(): void
     {
         $result = SvgAttributes::apply('<svg hidden></svg>', [
             'class' => 'icon',
@@ -130,7 +149,8 @@ class SvgAttributesTest extends TestCase
         $this->assertSame('<svg hidden class="icon"></svg>', $result);
     }
 
-    public function testQuotesUnquotedAttributeValues(): void
+    #[Test]
+    public function quotesUnquotedAttributeValues(): void
     {
         $result = SvgAttributes::apply('<svg data-width=24></svg>', [
             'class' => 'icon',

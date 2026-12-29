@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Orchid\Icons\Tests;
 
 use Orchid\Icons\Icon;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 class IconTest extends TestCase
 {
-    public function testSetsAttributes(): void
+    #[Test]
+    public function setsAttributes(): void
     {
         $icon = new Icon('<svg><path/></svg>');
         $result = $icon->setAttributes(['class' => 'icon']);
@@ -18,12 +20,14 @@ class IconTest extends TestCase
         $this->assertSame($result, (string) $icon);
     }
 
-    public function testHandlesEmptyIcon(): void
+    #[Test]
+    public function handlesEmptyIcon(): void
     {
         $this->assertSame('', (new Icon(''))->setAttributes(['class' => 'icon']));
     }
 
-    public function testHandlesBrokenIcon(): void
+    #[Test]
+    public function handlesBrokenIcon(): void
     {
         $icon = new Icon('<div>not an icon</div>');
 
