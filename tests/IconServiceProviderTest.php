@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Orchid\Icons\Tests;
 
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Laravel\Octane\Events\RequestTerminated;
 use Laravel\Octane\Events\TaskTerminated;
@@ -16,35 +17,36 @@ class IconServiceProviderTest extends TestUnitCase
 {
     public function testOctaneClearsCacheAfterEveryOperation(): void
     {
-        $finder = new CountingIconFinder();
-
-        $this->app->instance(IconFinder::class, $finder);
-        $finder->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
-
         $events = $this->app->make(Dispatcher::class);
 
         $operations = [
-            new RequestTerminated(
-                $this->app,
-                $this->app,
+            static fn (Application $app, Application $sandbox) => new RequestTerminated(
+                $app,
+                $sandbox,
                 Request::create('/'),
-                new Response()
+                new Response(),
             ),
-            new TaskTerminated($this->app, $this->app, null, null),
-            new TickTerminated($this->app, $this->app),
+            static fn (Application $app, Application $sandbox) => new TaskTerminated($app, $sandbox, null, null),
+            static fn (Application $app, Application $sandbox) => new TickTerminated($app, $sandbox),
         ];
 
-        $finder->loadFile('foo.house');
-        $finder->loadFile('foo.house');
-
-        $this->assertSame(1, $finder->lookups);
-
         foreach ($operations as $operation) {
-            $events->dispatch($operation);
+            $sandbox = clone $this->app;
+            $finder = new CountingIconFinder();
+
+            $sandbox->instance(IconFinder::class, $finder);
+            $finder->registerIconDirectory('foo', __DIR__ . '/stubs/foo');
 
             $finder->loadFile('foo.house');
-        }
+            $finder->loadFile('foo.house');
 
-        $this->assertSame(4, $finder->lookups);
+            $this->assertSame(1, $finder->lookups);
+
+            $events->dispatch($operation($this->app, $sandbox));
+
+            $finder->loadFile('foo.house');
+
+            $this->assertSame(2, $finder->lookups);
+        }
     }
 }

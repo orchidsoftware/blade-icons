@@ -11,7 +11,7 @@ use Illuminate\View\View;
 class IconComponent extends Component implements Htmlable
 {
     /** @var array<int, string> */
-    protected $except = ['toHtml'];
+    protected $except = ['toHtml', 'path', 'componentName'];
 
     /**
      * Create a new component instance.
@@ -52,11 +52,12 @@ class IconComponent extends Component implements Htmlable
     {
         $attributes = $this->extractPublicProperties();
 
+        // Blade escapes bound attributes before they reach the component.
         foreach ($this->attributes as $name => $value) {
-            $attributes[$name] = $value;
+            $attributes[$name] = is_string($value)
+                ? html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8')
+                : $value;
         }
-
-        unset($attributes['path'], $attributes['componentName']);
 
         return array_filter($attributes, is_string(...));
     }
