@@ -4,33 +4,25 @@ declare(strict_types=1);
 
 namespace Orchid\Icons;
 
-use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
-use Illuminate\Support\Stringable;
-
 class IconFinder
 {
-    /** @var Collection<string, string> */
-    private Collection $directories;
+    /** @var array<string, string> */
+    private array $directories = [];
+
+    /** @var array<string, string|null> */
+    private array $loaded = [];
 
     private string $width = '1em';
 
     private string $height = '1em';
-
-    /**
-     * IconFinder constructor.
-     */
-    public function __construct()
-    {
-        $this->directories = collect();
-    }
 
     public function registerIconDirectory(string $prefix, string $directory): self
     {
         $path = realpath($directory);
 
         if ($path !== false) {
-            $this->directories = $this->directories->merge([$prefix => $path]);
+            $this->directories[$prefix] = $path;
+            $this->loaded = [];
         }
 
         return $this;
@@ -38,39 +30,55 @@ class IconFinder
 
     public function loadFile(string $name): ?string
     {
-        $prefix = Str::of($name)->before('.')->toString();
-        $dir = $this->directories->get($prefix);
-
-        if ($dir !== null) {
-            return $this->getContent($name, $prefix, $dir);
+        if (array_key_exists($name, $this->loaded)) {
+            return $this->loaded[$name];
         }
 
-        // Failed to find the icon
-        return $this->directories
-            ->map(fn(string $dir) => $this->getContent($name, $prefix, $dir))
-            ->filter()
-            ->first();
+        $prefix = $this->prefix($name);
+        $directory = $this->directories[$prefix] ?? null;
+
+        if ($directory !== null) {
+            return $this->loaded[$name] = $this->read($this->path($name, $prefix, $directory));
+        }
+
+        foreach ($this->directories as $directory) {
+            $content = $this->read($this->path($name, $prefix, $directory));
+
+            if ($content !== null) {
+                return $this->loaded[$name] = $content;
+            }
+        }
+
+        return $this->loaded[$name] = null;
     }
 
-    /**
-     * @return string|null
-     */
-    protected function getContent(string $name, string $prefix, string $dir)
+    private function prefix(string $name): string
     {
-        $file = Str::of($name)
-            ->when($prefix !== $name, fn(Stringable $string) => $string->replaceFirst($prefix, ''))
-            ->replaceFirst('.', '')
-            ->replace('.', '/');
+        $position = strpos($name, '.');
 
-        $path = $dir . '/' . $file . '.svg';
+        return $position === false ? $name : substr($name, 0, $position);
+    }
 
-        try {
-            $content = file_get_contents($path);
+    private function path(string $name, string $prefix, string $directory): string
+    {
+        $file = $prefix !== $name ? substr($name, strlen($prefix)) : $name;
 
-            return $content === false ? null : $content;
-        } catch (\Exception) {
+        if (str_starts_with($file, '.')) {
+            $file = substr($file, 1);
+        }
+
+        return $directory.'/'.str_replace('.', '/', $file).'.svg';
+    }
+
+    private function read(string $path): ?string
+    {
+        if (! is_file($path)) {
             return null;
         }
+
+        $content = file_get_contents($path);
+
+        return $content === false ? null : $content;
     }
 
     public function setSize(string $width = '1em', string $height = '1em'): IconFinder

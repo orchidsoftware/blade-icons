@@ -91,6 +91,16 @@ class BladeComponentTest extends TestUnitCase
         $this->assertEmpty($view);
     }
 
+    public function testBrokenIcon(): void
+    {
+        $this->app->make(IconFinder::class)
+            ->registerIconDirectory('broken', __DIR__ . '/stubs/broken');
+
+        $view = Blade::render('<x-orchid-icon path="broken.invalid" class="icon" />');
+
+        $this->assertEmpty($view);
+    }
+
     public function testHtmlAttributes(): void
     {
         $this->app->make(IconFinder::class)
