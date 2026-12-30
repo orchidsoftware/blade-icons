@@ -11,7 +11,7 @@ This package for the Laravel framework allows you to use Blade components to ins
 
 ## Installation
 
-This version supports Laravel 12 and 13.
+This version requires Laravel 12 or 13.
 
 To install this package, run the following command in your command line:
 
@@ -141,3 +141,18 @@ class ExampleMiddleware
     }
 }
 ```
+
+## Upgrading from 4.x
+
+Version 5 requires Laravel 12 or 13. Laravel 10 and 11 are no longer supported, and the `ext-dom` extension is no longer required.
+
+```bash
+composer update orchid/blade-icons
+```
+
+Review the following behavior changes before upgrading:
+
+- Invalid icon files now render nothing instead of raising an error. Only the opening `<svg>` tag is parsed when attributes are applied; the rest of the markup is rendered as-is. See [Missing or Invalid Icons](#missing-or-invalid-icons).
+- Attribute values are escaped once, including attributes bound in Blade. See [Missing or Invalid Icons](#missing-or-invalid-icons) for the escaping rules.
+- Icon files are cached in memory for the lifetime of the process. Call `IconFinder::clearCache()` when icon files change in long-running processes; Octane clears the cache automatically after each operation. See [Icon Caching](#icon-caching).
+- `IconComponent::render()` now returns the component as an `Htmlable` instead of a closure. Use `IconComponent::make()` when rendering icons from PHP.
